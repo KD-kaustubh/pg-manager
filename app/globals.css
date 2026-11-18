@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+/*
+  PG Manager theme
+  Teal ink (trust) and marigold (the flowers strung over Tamil doorways) on cool rice-white.
+  The signature motif is the kolam: the dot-grid pattern drawn at the doorstep each morning to welcome people.
+*/
+
+:root {
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --surface-2: #eaf0ee;
+  --border: #d7e2df;
+  --text: #10201e;
+  --muted: #4e615e;
+  --primary: #0e5a55;
+  --primary-hover: #0a4743;
+  --primary-fg: #ffffff;
+  --primary-soft: #e0efec;
+  --accent: #f0a202;
+  --accent-fg: #1e1600;
+  --accent-soft: #fdf1d6;
+  --success: #1e7a46;
+  --success-soft: #e5f3ea;
+  --warning: #a35a00;
+  --warning-soft: #fcefd9;
+  --danger: #b93815;
+  --danger-soft: #fbe7e0;
+  --ring: rgba(14, 90, 85, 0.35);
+  /* the deep teal panel used for the sidebar and brand areas */
+  --panel: #0c3b38;
+  --panel-2: #12504b;
+  --panel-text: #e3f1ee;
+  --panel-muted: #9fc4be;
+  --shadow: 0 1px 2px rgba(16, 32, 30, 0.06), 0 8px 24px -12px rgba(16, 32, 30, 0.18);
+  /* chart series (validated for colour-blind separation on these surfaces) */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1413;
+    --surface: #101e1c;
+    --surface-2: #172927;
+    --border: #243936;
+    --text: #e6efec;
+    --muted: #9db2ae;
+    --primary: #5cc7b8;
+    --primary-hover: #7ad4c7;
+    --primary-fg: #04201d;
+    --primary-soft: #133a35;
+    --accent: #f5b83d;
+    --accent-fg: #1e1600;
+    --accent-soft: #2c2210;
+    --success: #5bd08b;
+    --success-soft: #12291c;
+    --warning: #f2b54a;
+    --warning-soft: #2c2210;
+    --danger: #ff8a65;
+    --danger-soft: #33190f;
+    --ring: rgba(92, 199, 184, 0.45);
+    --panel: #0d1a19;
+    --panel-2: #14302c;
+    --panel-text: #e3f1ee;
+    --panel-muted: #9fc4be;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+    --series-1: #3987e5;
+    --series-2: #d95926;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-panel-text: var(--panel-text);
+  --color-panel-muted: var(--panel-muted);
+  --shadow-lift: var(--shadow);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+
+  /* Magic UI shimmer button */
+  --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
+  --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+}
+
+@keyframes shimmer-slide {
+  to {
+    transform: translate(calc(100cqw - 100%), 0);
+  }
+}
+@keyframes spin-around {
+  0% {
+    transform: translateZ(0) rotate(0);
+  }
+  15%,
+  35% {
+    transform: translateZ(0) rotate(90deg);
+  }
+  65%,
+  85% {
+    transform: translateZ(0) rotate(270deg);
+  }
+  100% {
+    transform: translateZ(0) rotate(360deg);
+  }
+}
+
+html {
+  color-scheme: light dark;
+  accent-color: var(--primary);
+  caret-color: var(--primary);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-feature-settings: "ss01";
+}
+
+/* headings use the display face; optical size follows the font size */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* the kolam dot grid, used as a quiet texture on brand panels */
+.kolam-dots {
+  background-image: radial-gradient(currentColor 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* loading spinners keep turning: a slow rotation is feedback, not vestibular motion */
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
