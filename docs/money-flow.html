@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How the money moves</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* PG Manager brand: teal ink, marigold focus, rice-white paper */
+    :root {
+      --color-paper:  #f4f7f6;
+      --color-ink:    #10201e;
+      --color-muted:  #4e615e;
+      --color-accent: #a35a00;
+      --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --font-sans:    'Figtree', system-ui, sans-serif;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · PG Manager</p>
+    <h1>How the money moves</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="money-flow-title money-flow-desc">
+        <title id="money-flow-title">How the money moves</title>
+        <desc id="money-flow-desc">Each month a bill is made from rent and the room's electricity, both by days stayed, and is paid online or in cash or UPI; when a tenant leaves, check-out corrects the last bill and the deposit settlement pays what is still due before the refund.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4e615e"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a35a00"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#0e5a55"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f4f7f6"/>
+
+        <!-- row labels -->
+        <text x="56" y="44" font-family="Figtree, system-ui, sans-serif" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#4e615e">EVERY MONTH</text>
+        <text x="56" y="252" font-family="Figtree, system-ui, sans-serif" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#4e615e">WHEN A TENANT LEAVES</text>
+
+        <!-- ============ arrows first ============ -->
+        <!-- bill -> reading -->
+        <line x1="224" y1="124" x2="270" y2="124" stroke="#4e615e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- reading -> online / cash -->
+        <path d="M440 112 H456 Q464 112 464 104 V96 Q464 88 472 88 H486" fill="none" stroke="#0e5a55" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M440 136 H456 Q464 136 464 144 V152 Q464 160 472 160 H486" fill="none" stroke="#4e615e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- online / cash -> bill paid -->
+        <path d="M656 88 H672 Q680 88 680 96 V104 Q680 112 688 112 H702" fill="none" stroke="#0e5a55" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M656 160 H672 Q680 160 680 152 V144 Q680 136 688 136 H702" fill="none" stroke="#4e615e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- bills still due carry over into the settlement -->
+        <line x1="572" y1="188" x2="572" y2="274" stroke="#4e615e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="584" y="222" width="72" height="16" fill="#f4f7f6"/>
+        <text x="588" y="233" font-family="Figtree, system-ui, sans-serif" font-size="8" letter-spacing="0.06em" fill="#4e615e">UNPAID BILLS</text>
+        <!-- leaving row -->
+        <line x1="224" y1="304" x2="270" y2="304" stroke="#4e615e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="440" y1="304" x2="486" y2="304" stroke="#4e615e" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="656" y1="304" x2="702" y2="304" stroke="#a35a00" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+        <!-- ============ nodes ============ -->
+        <!-- Monthly bill -->
+        <rect x="56" y="96" width="168" height="56" rx="6" fill="#f4f7f6"/>
+        <rect x="56" y="96" width="168" height="56" rx="6" fill="#ffffff" stroke="#10201e" stroke-width="1"/>
+        <text x="140" y="120" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="600" fill="#10201e">Monthly bill</text>
+        <text x="140" y="138" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">rent × days ÷ days in month</text>
+
+        <!-- Meter reading -->
+        <rect x="272" y="96" width="168" height="56" rx="6" fill="#f4f7f6"/>
+        <rect x="272" y="96" width="168" height="56" rx="6" fill="#ffffff" stroke="#10201e" stroke-width="1"/>
+        <text x="356" y="120" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="600" fill="#10201e">Meter reading</text>
+        <text x="356" y="138" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">units split by days stayed</text>
+
+        <!-- Pay online -->
+        <rect x="488" y="60" width="168" height="56" rx="6" fill="#f4f7f6"/>
+        <rect x="488" y="60" width="168" height="56" rx="6" fill="#ffffff" stroke="#0e5a55" stroke-width="1"/>
+        <text x="572" y="84" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="600" fill="#10201e">Tenant pays online</text>
+        <text x="572" y="102" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">Razorpay, only what's owed</text>
+
+        <!-- Cash or UPI -->
+        <rect x="488" y="132" width="168" height="56" rx="6" fill="#f4f7f6"/>
+        <rect x="488" y="132" width="168" height="56" rx="6" fill="#ffffff" stroke="#10201e" stroke-width="1"/>
+        <text x="572" y="156" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="600" fill="#10201e">Cash or UPI</text>
+        <text x="572" y="174" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">by staff, part payments ok</text>
+
+        <!-- Bill paid (focal) -->
+        <rect x="704" y="96" width="168" height="56" rx="6" fill="#f4f7f6"/>
+        <rect x="704" y="96" width="168" height="56" rx="6" fill="rgba(240,162,2,0.16)" stroke="#a35a00" stroke-width="1.4"/>
+        <text x="788" y="120" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="600" fill="#10201e">Bill paid</text>
+        <text x="788" y="138" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">when payments cover the total</text>
+
+        <!-- Notice -->
+        <rect x="56" y="276" width="168" height="56" rx="6" fill="#f4f7f6"/>
+        <rect x="56" y="276" width="168" height="56" rx="6" fill="#ffffff" stroke="#10201e" stroke-width="1"/>
+        <text x="140" y="300" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="600" fill="#10201e">Notice</text>
+        <text x="140" y="318" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">only sets the last day</text>
+
+        <!-- Check-out -->
+        <rect x="272" y="276" width="168" height="56" rx="6" fill="#f4f7f6"/>
+        <rect x="272" y="276" width="168" height="56" rx="6" fill="#ffffff" stroke="#10201e" stroke-width="1"/>
+        <text x="356" y="300" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="600" fill="#10201e">Check-out</text>
+        <text x="356" y="318" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">last bill cut to days stayed</text>
+
+        <!-- Settlement (focal) -->
+        <rect x="488" y="276" width="168" height="56" rx="6" fill="#f4f7f6"/>
+        <rect x="488" y="276" width="168" height="56" rx="6" fill="rgba(240,162,2,0.16)" stroke="#a35a00" stroke-width="1.4"/>
+        <text x="572" y="300" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="600" fill="#10201e">Deposit settlement</text>
+        <text x="572" y="318" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">pays dues from the deposit</text>
+
+        <!-- Refund -->
+        <rect x="704" y="276" width="168" height="56" rx="6" fill="#f4f7f6"/>
+        <rect x="704" y="276" width="168" height="56" rx="6" fill="#ffffff" stroke="#10201e" stroke-width="1"/>
+        <text x="788" y="300" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="12" font-weight="600" fill="#10201e">Refund</text>
+        <text x="788" y="318" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">marked done with a reference</text>
+
+        <!-- the settlement rule -->
+        <text x="56" y="384" font-family="Figtree, system-ui, sans-serif" font-size="8" font-weight="600" letter-spacing="0.18em" fill="#4e615e">THE REFUND</text>
+        <text x="56" y="408" font-family="Bricolage Grotesque, system-ui, sans-serif" font-size="14" font-weight="600" fill="#10201e">₹5,000 deposit − ₹1,000 maintenance (never refunded) − rent for missing notice days</text>
+        <text x="56" y="430" font-family="Bricolage Grotesque, system-ui, sans-serif" font-size="14" font-weight="600" fill="#10201e">− bills still due − electricity not yet billed + rent already paid for days after leaving</text>
+
+        <!-- legend strip -->
+        <line x1="56" y1="480" x2="872" y2="480" stroke="#d7e2df" stroke-width="1"/>
+        <rect x="56" y="500" width="20" height="12" rx="3" fill="#ffffff" stroke="#10201e" stroke-width="1"/>
+        <text x="84" y="510" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">Step</text>
+        <rect x="140" y="500" width="20" height="12" rx="3" fill="rgba(240,162,2,0.16)" stroke="#a35a00" stroke-width="1.4"/>
+        <text x="168" y="510" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">Where money settles</text>
+        <line x1="288" y1="506" x2="316" y2="506" stroke="#0e5a55" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="324" y="510" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">Online payment (Razorpay)</text>
+        <line x1="460" y1="506" x2="488" y2="506" stroke="#4e615e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="496" y="510" font-family="Figtree, system-ui, sans-serif" font-size="9" fill="#4e615e">Carried over</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
