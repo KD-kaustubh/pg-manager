@@ -40,7 +40,8 @@ jobs:
           cache: npm
       - run: npm ci
       # only the services the migrations, seed and tests need
-      - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta
+      # a port on the runner is sometimes still busy; stop and try once more before failing
+      - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta || (npx supabase stop --no-backup && sleep 10 && npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta)
       - run: npx supabase test db
 
   e2e:
@@ -53,7 +54,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+      # a port on the runner is sometimes still busy; stop and try once more before failing
+      - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta || (npx supabase stop --no-backup && sleep 10 && npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta)
       # point the app at the local stack; these are the CLI's public demo keys, not secrets
       - name: Write .env.local from the local Supabase
         run: |
