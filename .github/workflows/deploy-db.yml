@@ -38,6 +38,7 @@ jobs:
       - if: steps.ready.outputs.ok == 'true'
         run: npm ci
       - if: steps.ready.outputs.ok == 'true'
-        run: npx supabase link --project-ref "$SUPABASE_PROJECT_REF" -p "$SUPABASE_DB_PASSWORD"
+        run: npx supabase link --project-ref "$SUPABASE_PROJECT_REF" --yes
+      # the CLI targets the local database unless --remote is given; the password comes from SUPABASE_DB_PASSWORD
       - if: steps.ready.outputs.ok == 'true'
-        run: npx supabase db push -p "$SUPABASE_DB_PASSWORD"
+        run: npx supabase db push --remote --yes
