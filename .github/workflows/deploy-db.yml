@@ -10,7 +10,12 @@ on:
 
 jobs:
   migrate:
-    if: github.event.workflow_run.conclusion == 'success'
+    # only pushes to this repository: a fork's pull request can name its branch "master" too,
+    # and this job holds the database secrets
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
