@@ -17,6 +17,7 @@ import {
   UtensilsCrossed,
   Users,
   Wallet,
+  MessagesSquare,
   Zap,
   type LucideIcon,
 } from "lucide-react";
@@ -34,6 +35,8 @@ const I = {
   menu: { href: "/menu", label: "Menu", icon: UtensilsCrossed },
   notices: { href: "/notices", label: "Notices", icon: Megaphone },
   readings: { href: "/manager/meter-readings", label: "Readings", icon: Gauge },
+  usage: { href: "/manager/usage", label: "Usage", icon: Zap },
+  assistant: { href: "/manager/assistant", label: "Ask", icon: MessagesSquare },
   tenants: { href: "/manager/tenants", label: "Tenants", icon: Users },
   complaints: { href: "/manager/complaints", label: "Complaints", icon: MessageSquareWarning },
   bookings: { href: "/manager/bookings", label: "Bookings", icon: CalendarCheck },
@@ -48,12 +51,14 @@ const p = (item: NavItem): NavItem => ({ ...item, primary: true });
 
 export const NAV: Record<Role, NavItem[]> = {
   tenant: [p(I.rent), p(I.electricity), p(I.myComplaints), p(I.menu), I.notices, I.moveOut],
-  manager: [p(I.readings), p(I.tenants), p(I.complaints), p(I.bookings), I.expenses, I.menu, I.notices],
+  manager: [p(I.readings), p(I.tenants), p(I.complaints), p(I.bookings), I.usage, I.assistant, I.expenses, I.menu, I.notices],
   owner: [
     p(I.accounts),
     p(I.vacancies),
     I.rooms,
     p(I.readings),
+    I.usage,
+    I.assistant,
     p(I.tenants),
     I.complaints,
     I.bookings,

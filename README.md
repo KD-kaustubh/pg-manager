@@ -5,11 +5,11 @@ A web app for PGs and hostels in India: rent, shared electricity, food menu, com
 | Role | Screens |
 |---|---|
 | Tenant | **Rent** (pay online) · **Electricity** (room reading, your share, meter photo) · **Complaints** · **Menu** · **Notices** · **Move out** (give notice, see your refund) |
-| Manager | **Readings** (one per room, split by days stayed, read from a photo) · **Tenants** (add, record notice, check out, settle deposit) · **Complaints** · **Bookings** (leads from the public page) · **Expenses** · **Menu** · **Notices** |
+| Manager | **Readings** (one per room, split by days stayed, read from a photo) · **Usage** (electricity per room, alerts when a room uses far more than its own history) · **Ask** (plain-English questions answered from the PG's own data) · **Tenants** (add, record notice, check out, settle deposit) · **Complaints** · **Bookings** (leads from the public page) · **Expenses** · **Menu** · **Notices** |
 | Owner | **Accounts** (collected, overdue, profit, 6-month chart, reminders, CSV) · **Vacancies** (live, incl. beds about to free up) · **Rooms** · **Settings** (deposit rules, price list, public page) · plus every manager screen |
 | Visitor (no login) | **Public page** `/p/<name>`: prices, free beds, menu, house rules, book a visit or pay a token to hold a bed |
 
-Stack: Next.js 15 (App Router, server actions) · Tailwind v4 · Supabase (Postgres + row level security, Auth, Storage, Realtime) · Razorpay · Claude (meter photos).
+Stack: Next.js 15 (App Router, server actions) · Tailwind v4 · Supabase (Postgres + row level security, Auth, Storage, Realtime) · Razorpay · AI Pipe (meter photos, the Ask assistant) · GitHub Actions · Docker.
 
 ## House rules built in
 
@@ -54,7 +54,7 @@ The demo data is set around 10 November 2026 and includes someone who has given 
 | Feature | Settings in `.env.local` |
 |---|---|
 | Online rent payments and token advances | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` (test mode keys), and `RAZORPAY_WEBHOOK_SECRET` for the webhook |
-| Reading meters from photos | `ANTHROPIC_API_KEY` (Claude, tried first) and/or `AI_PIPE` (an [AI Pipe](https://aipipe.org) token, used as a backup through Gemini, then OpenAI). If one service fails it moves to the next; if all fail, the photo is still kept as proof and the manager types the number. |
+| Reading meters from photos, and the Ask assistant | `AI_PIPE` (an [AI Pipe](https://aipipe.org) token). Meter photos try Gemini, then OpenAI (and Claude first if `ANTHROPIC_API_KEY` is set); if all fail, the photo is kept and the manager types the number. The assistant uses OpenAI models through AI Pipe, read-only tools that respect row level security, and a limit of 30 questions per person per day. |
 | Real emails in production | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` (any SMTP service, e.g. Resend) |
 | Daily rent reminders | `CRON_SECRET`, then call `POST /api/cron/reminders` once a day with `Authorization: Bearer <CRON_SECRET>` (Vercel Cron, Supabase pg_cron, GitHub Actions…) |
 
@@ -98,14 +98,29 @@ supabase/migrations             schema, row level security, billing and move-out
 supabase/seed.sql               demo PG in Velachery, Chennai
 ```
 
-## Tests
+## Electricity usage alerts
+
+Each new meter reading is compared with the same room's last six months, per occupant-day (units ÷ days people stayed), so a room that gains a tenant is not flagged. The score is a robust z-score (distance from the median in units of the median absolute deviation), so one odd month cannot drag the baseline. A month is flagged at a score of 3.5 or more and at least 30 units above expected. Staff mark each alert **Real problem** or **Expected**; confirmed problems are left out of later baselines. Scoring: `lib/anomaly.ts` (unit-tested); alerts: `lib/usage.ts`.
+
+## Tests and CI
 
 ```bash
-npm test        # billing, day-based splits and deposit settlement rules (vitest)
-npx supabase test db   # database rules: permissions, cross-PG links, notice, check-out, payments (pgTAP)
-npm run lint
-npm run build
+npm test                 # unit tests: billing, settlement, anomaly scoring, assistant loop (vitest)
+npx supabase test db     # database rules: permissions, cross-PG links, billing, alerts, quotas (pgTAP)
+npm run build && npx playwright test   # browser tests against the local stack (resets the database first)
+E2E_AI=1 npx playwright test e2e/assistant.spec.ts   # the assistant, against the real AI service
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs types, lint, unit tests and the build; the database tests in a local Supabase; the browser tests; and a Docker build, on every push. After CI passes on `master`, `deploy-db.yml` applies new migrations to the hosted project (it needs the `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_REF` repository secrets).
+
+## Docker
+
+```bash
+docker build -t pg-manager --build-arg NEXT_PUBLIC_SUPABASE_URL=... --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=... .
+docker run -p 3000:3000 --env-file .env.production pg-manager
+```
+
+The image holds only the standalone server (Node 22, non-root user), so it can run on any server with Docker, including networks without internet access once the image is copied in.
 
 ## Using a hosted Supabase project
 
