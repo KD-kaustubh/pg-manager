@@ -2,6 +2,8 @@
 
 A web app for PGs and hostels in India: rent, shared electricity, food menu, complaints, move-outs with fair deposit refunds, expenses and profit, and a public page that fills empty beds. One login; each person sees the screens for their role.
 
+**Live demo:** https://pg-manager-pi.vercel.app (made-up data; payments run in Razorpay test mode). Sign in with `owner@pg.test`, `manager@pg.test` or `tenant2@pg.test`, password `password123`. To pay a bill, choose Netbanking and press Success on Razorpay's test bank page; no real money moves.
+
 | Role | Screens |
 |---|---|
 | Tenant | **Rent** (pay online) · **Electricity** (room reading, your share, meter photo) · **Complaints** · **Menu** · **Notices** · **Move out** (give notice, see your refund) |
@@ -121,6 +123,15 @@ docker run -p 3000:3000 --env-file .env.production pg-manager
 ```
 
 The image holds only the standalone server (Node 22, non-root user), so it can run on any server with Docker, including networks without internet access once the image is copied in.
+
+## Deploying
+
+The live demo runs on Vercel (app) and Supabase (database, Mumbai region), both on free plans.
+
+- **App:** Vercel builds every push to `master`; pull requests get preview links.
+- **Database:** after CI passes on `master`, `deploy-db.yml` applies new migrations to the hosted project.
+- **Daily reminders:** `vercel.json` calls `/api/cron/reminders` at 9:00 IST with `CRON_SECRET`.
+- **Payments:** the Razorpay test webhook points at `/api/webhooks/razorpay`.
 
 ## Using a hosted Supabase project
 
