@@ -47,3 +47,7 @@ next-env.d.ts
 
 # linkedin launch files (video, post)
 /linkedin
+
+# playwright
+/test-results
+/playwright-report

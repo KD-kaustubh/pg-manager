@@ -1,0 +1,10 @@
+.env*
+!.env.example
+.git
+.github
+.next
+node_modules
+linkedin
+supabase/.branches
+supabase/.temp
+*.tsbuildinfo
