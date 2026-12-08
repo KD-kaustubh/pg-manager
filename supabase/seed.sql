@@ -127,6 +127,32 @@ insert into public.food_menu (pg_id, day_of_week, breakfast, lunch, dinner) valu
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', false);
 
+-- July to September: the months before, billed and paid the same way. This history is what the
+-- electricity anomaly check compares new readings against (room 104 and 201 stood empty in July).
+select public.generate_monthly_invoices(date '2026-07-01');
+insert into public.meter_readings (room_id, month, prev_reading, curr_reading, rate_per_unit, entered_by)
+select r.id, date '2026-07-01', v.prev, v.curr, 9, '00000000-0000-0000-0000-0000000000b1'
+  from public.rooms r
+  join (values ('101', 810, 942), ('102', 1730, 1895), ('103', 600, 615), ('104', 355, 360), ('201', 1310, 1320), ('202', 0, 115)) v(num, prev, curr)
+    on v.num = r.number;
+select public.split_electricity(id) from public.meter_readings where month = date '2026-07-01';
+
+select public.generate_monthly_invoices(date '2026-08-01');
+insert into public.meter_readings (room_id, month, prev_reading, curr_reading, rate_per_unit, entered_by)
+select r.id, date '2026-08-01', v.prev, v.curr, 9, '00000000-0000-0000-0000-0000000000b1'
+  from public.rooms r
+  join (values ('101', 942, 1068), ('102', 1895, 2100), ('103', 615, 800), ('104', 360, 452), ('201', 1320, 1390), ('202', 115, 260)) v(num, prev, curr)
+    on v.num = r.number;
+select public.split_electricity(id) from public.meter_readings where month = date '2026-08-01';
+
+select public.generate_monthly_invoices(date '2026-09-01');
+insert into public.meter_readings (room_id, month, prev_reading, curr_reading, rate_per_unit, entered_by)
+select r.id, date '2026-09-01', v.prev, v.curr, 9, '00000000-0000-0000-0000-0000000000b1'
+  from public.rooms r
+  join (values ('101', 1068, 1200), ('102', 2100, 2310), ('103', 800, 980), ('104', 452, 640), ('201', 1390, 1500), ('202', 260, 410)) v(num, prev, curr)
+    on v.num = r.number;
+select public.split_electricity(id) from public.meter_readings where month = date '2026-09-01';
+
 -- October: bills for everyone, a reading for every occupied room, all paid
 select public.generate_monthly_invoices(date '2026-10-01');
 insert into public.meter_readings (room_id, month, prev_reading, curr_reading, rate_per_unit, entered_by)
@@ -148,11 +174,11 @@ select public.split_electricity(id) from public.meter_readings where month = dat
 
 select set_config('request.jwt.claims', '', false);
 
--- payments: all of October; for November, five tenants so far (including Manoj's last bill)
+-- payments: everything up to October; for November, five tenants so far (including Manoj's last bill)
 with paid as (
   select i.id, i.total, i.month
     from public.invoices i join public.tenants t on t.id = i.tenant_id
-   where i.month = date '2026-10-01'
+   where i.month < date '2026-11-01'
       or (i.month = date '2026-11-01'
           and t.email in ('tenant1@pg.test', 'tenant3@pg.test', 'tenant6@pg.test', 'tenant7@pg.test', 'tenant10@pg.test'))
 ), pay as (

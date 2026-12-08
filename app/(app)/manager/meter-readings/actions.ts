@@ -8,8 +8,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { monthStart } from "@/lib/billing";
 import { meterVisionConfigured, readMeterPhoto } from "@/lib/meter-vision";
+import { checkUsage, type UsageFlag } from "@/lib/usage";
 
-export type ReadingState = { ok?: boolean; error?: string; occupants?: number };
+export type ReadingState = { ok?: boolean; error?: string; occupants?: number; unusual?: UsageFlag };
 
 const ReadingSchema = z
   .object({
@@ -55,9 +56,19 @@ export async function saveReading(_: ReadingState, formData: FormData): Promise<
   const { data: occupants, error: splitError } = await supabase.rpc("split_electricity", { p_reading_id: reading.id });
   if (splitError) return { error: splitError.message };
 
+  // compare this month with the room's history; a failure here must never lose the saved reading
+  let unusual: UsageFlag | undefined;
+  try {
+    const { fresh } = await checkUsage(session.pgId, { roomId: v.room_id, month: monthStart(v.month) });
+    unusual = fresh[0];
+  } catch (e) {
+    console.error("usage check failed", e);
+  }
+
   revalidatePath("/manager/meter-readings");
   revalidatePath("/manager/tenants", "layout");
-  return { ok: true, occupants: occupants as number };
+  revalidatePath("/manager/usage");
+  return { ok: true, occupants: occupants as number, unusual };
 }
 
 export type GenerateState = { ok?: boolean; error?: string; created?: number };

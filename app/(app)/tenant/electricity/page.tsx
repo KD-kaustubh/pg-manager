@@ -37,7 +37,7 @@ export default async function ElectricityPage() {
   const share = (id: string) => (myShare.has(id) ? formatINR(myShare.get(id)!.amount) : "—");
   const units = (r: Reading) => Number(r.curr_reading) - Number(r.prev_reading);
 
-  const myDays = latest && tenant ? stayDays(latest.month, tenant.move_in, tenant.move_out ?? tenant.last_day) : 0;
+  const myDays = latest && tenant ? stayDays(latest.month, tenant.move_in, tenant.move_out) : 0;
   const fullMonth = latest ? myDays === daysInMonth(latest.month) : true;
 
   return (

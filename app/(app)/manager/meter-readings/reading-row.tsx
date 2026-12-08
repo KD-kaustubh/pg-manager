@@ -217,6 +217,15 @@ export function ReadingRow({ room, month }: { room: RoomRow; month: string }) {
       </div>
 
       {state.error && <p className="text-sm text-danger lg:col-span-3">{state.error}</p>}
+      {state.unusual && (
+        <p role="status" className="text-sm text-warning lg:col-span-3">
+          Saved, but this is unusual: {Math.round(state.unusual.units)} units when about {Math.round(state.unusual.expectedUnits)} would be
+          normal for the people staying here. The owner has been told.{" "}
+          <a className="font-medium underline" href="/manager/usage">
+            See usage
+          </a>
+        </p>
+      )}
     </form>
   );
 }

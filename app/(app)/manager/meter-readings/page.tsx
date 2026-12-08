@@ -43,7 +43,7 @@ export default async function MeterReadingsPage({ searchParams }: { searchParams
 
   // Everyone who stayed at least a day this month, with their days (same rule and order as the database split).
   const stays = ((tenantData ?? []) as TenantQ[])
-    .map((t) => ({ ...t, days: stayDays(month, t.move_in, t.move_out ?? t.last_day) }))
+    .map((t) => ({ ...t, days: stayDays(month, t.move_in, t.move_out) }))
     .filter((t) => t.days > 0)
     .sort((a, b) => a.full_name.localeCompare(b.full_name) || a.id.localeCompare(b.id));
 
