@@ -89,7 +89,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
               : "rent and electricity received"
           }
         />
-        <Stat label="Money out" value={formatRupees(thisMonth.expenses)} sub={`${categories.length} kinds of expense`} />
+        <Stat label="Money out" value={formatRupees(thisMonth.expenses)} sub={`${categories.length} ${categories.length === 1 ? "kind" : "kinds"} of expense`} />
         <Stat
           label={thisMonth.profit < 0 ? "Loss" : "Profit"}
           value={formatRupees(Math.abs(thisMonth.profit))}
