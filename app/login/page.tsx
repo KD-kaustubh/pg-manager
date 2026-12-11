@@ -1,6 +1,7 @@
 import { BedDouble, IndianRupee, Zap } from "lucide-react";
 import { Kolam, KolamMark } from "@/components/kolam";
 import { LoginForm } from "./login-form";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const POINTS = [
   { icon: IndianRupee, text: "Tenants pay rent online, and you see who has paid." },
@@ -45,7 +46,10 @@ export default function LoginPage() {
         </p>
       </section>
 
-      <section className="flex items-center justify-center px-5 py-10">
+      <section className="relative flex items-center justify-center px-5 py-10">
+        <div className="absolute top-4 right-4">
+          <ThemeToggle tone="page" />
+        </div>
         <div className="w-full max-w-sm">
           <div className="mb-10 flex items-center gap-2.5 lg:hidden">
             <span className="grid size-10 place-items-center rounded-xl bg-panel text-accent">

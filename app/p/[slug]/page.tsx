@@ -10,6 +10,7 @@ import { DAYS, formatDate } from "@/lib/format";
 import { Badge, buttonClass, Card, CardHeader, cn } from "@/components/ui";
 import { Kolam, KolamMark } from "@/components/kolam";
 import { NumberTicker } from "@/components/magicui/number-ticker";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { BookingForm, type TypeOption } from "./booking-form";
 
@@ -73,14 +74,17 @@ export default async function ListingPage({ params }: Props) {
             </span>
             <span className="truncate text-sm font-semibold text-panel-muted">{listing.city ?? "PG"}</span>
           </div>
-          {listing.phone && (
-            <a
-              href={`tel:${listing.phone}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-3.5 text-sm font-semibold hover:bg-white/10"
-            >
-              <Phone className="size-4" aria-hidden /> Call
-            </a>
-          )}
+          <div className="flex shrink-0 items-center gap-1">
+            <ThemeToggle />
+            {listing.phone && (
+              <a
+                href={`tel:${listing.phone}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-3.5 text-sm font-semibold hover:bg-white/10"
+              >
+                <Phone className="size-4" aria-hidden /> Call
+              </a>
+            )}
+          </div>
         </div>
 
         <div className="relative mx-auto grid max-w-5xl items-center gap-8 px-4 pt-10 pb-14 sm:px-6 md:grid-cols-[1.3fr_1fr] md:pt-14 md:pb-20">

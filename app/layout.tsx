@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
+import { THEME_SCRIPT } from "@/components/theme-toggle";
 
 // Bricolage Grotesque: warm, slightly quirky display face for headings and big numbers.
 // Figtree: clear, friendly body face that reads well at small sizes on phones.
@@ -23,7 +24,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    // the theme script sets data-theme before React loads, so the server and client markup differ there
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className={`${display.variable} ${body.variable} antialiased`}>{children}</body>
     </html>
   );

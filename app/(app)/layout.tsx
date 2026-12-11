@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { redirect } from "next/navigation";
 import { LogOut, Megaphone } from "lucide-react";
 import { getSession } from "@/lib/auth";
@@ -88,6 +89,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <div className="text-xs text-panel-muted">{ROLE_LABEL[session.role]}</div>
             </div>
           </div>
+          <ThemeToggle withLabel />
           {signOutButton(true)}
         </div>
       </aside>
@@ -97,6 +99,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {brand}
         <div className="flex shrink-0 items-center">
           {bell}
+          <ThemeToggle />
           {signOutButton(false)}
         </div>
       </header>
